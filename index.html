@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light">
+  <title>Ganja Private Compare</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="background-glow"></div>
+  <main class="app-shell">
+    <header class="hero">
+      <p class="eyebrow">Local-first price intelligence</p>
+      <h1>Compare cannabis prices without giving your data away.</h1>
+      <p class="hero-copy">
+        Track matching products across nearby dispensaries, estimate drive time and fuel cost,
+        and compare THC value by weight using only your browser.
+      </p>
+      <div class="hero-badges">
+        <span>No account required</span>
+        <span>No third-party analytics</span>
+        <span>On-device storage only</span>
+        <span>CSV and menu import ready</span>
+      </div>
+    </header>
+
+    <section class="panel controls-grid" aria-label="Trip and product settings">
+      <div>
+        <h2>Driving assumptions</h2>
+        <div class="form-grid">
+          <label>
+            <span>Gas price per gallon</span>
+            <input id="gasPrice" type="number" min="0" step="0.01" value="3.65">
+          </label>
+          <label>
+            <span>Vehicle MPG</span>
+            <input id="vehicleMpg" type="number" min="1" step="0.1" value="28">
+          </label>
+          <label>
+            <span>Your hourly time value</span>
+            <input id="hourlyValue" type="number" min="0" step="0.01" value="20">
+          </label>
+          <label>
+            <span>Local tax rate (%)</span>
+            <input id="taxRate" type="number" min="0" step="0.01" value="0">
+          </label>
+        </div>
+      </div>
+
+      <div>
+        <h2>Privacy controls</h2>
+        <div class="privacy-card">
+          <p>
+            Data stays in your browser unless you export it yourself. Location is optional and
+            imported menu files are parsed locally in your session.
+          </p>
+          <div class="button-row">
+            <button id="saveDataButton" type="button">Save locally</button>
+            <button id="clearDataButton" type="button" class="ghost">Clear local data</button>
+          </div>
+          <label class="checkbox-row">
+            <input id="privacyMode" type="checkbox">
+            <span>Mask product and store names on screen</span>
+          </label>
+          <p id="storageStatus" class="status-text" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="section-header">
+        <div>
+          <p class="eyebrow">Ingestion</p>
+          <h2>Import real store menus</h2>
+        </div>
+      </div>
+      <p class="section-copy">
+        Import dispensary exports or pasted menu payloads locally. Supported now: generic CSV, Jane JSON exports, and Dutchie-style JSON payloads.
+      </p>
+      <div class="ingestion-grid">
+        <label>
+          <span>Provider format</span>
+          <select id="providerSelect">
+            <option value="generic-csv">Generic CSV</option>
+            <option value="jane-json">Jane JSON</option>
+            <option value="dutchie-json">Dutchie JSON</option>
+          </select>
+        </label>
+        <label>
+          <span>Store override</span>
+          <input id="storeOverride" type="text" placeholder="Optional store name">
+        </label>
+        <label>
+          <span>Import mode</span>
+          <select id="importMode">
+            <option value="append">Append to current offers</option>
+            <option value="replace">Replace current offers</option>
+          </select>
+        </label>
+        <label>
+          <span>Menu file</span>
+          <input id="menuFileInput" type="file" accept=".csv,.json,text/csv,application/json">
+        </label>
+      </div>
+      <label>
+        <span>Or paste CSV / JSON</span>
+        <textarea id="pasteInput" rows="8" placeholder='Paste CSV or JSON menu data here'></textarea>
+      </label>
+      <div class="button-row">
+        <button id="importButton" type="button">Import menu</button>
+        <button id="exportButton" type="button" class="ghost">Export CSV</button>
+      </div>
+      <p id="importStatus" class="status-text" aria-live="polite"></p>
+    </section>
+
+    <section class="panel">
+      <div class="section-header">
+        <div>
+          <p class="eyebrow">Comparison dataset</p>
+          <h2>Dispensary offers</h2>
+        </div>
+        <button id="addRowButton" type="button">Add offer</button>
+      </div>
+      <p class="section-copy">
+        Add the same product from different stores and compare shelf price, tax-adjusted cost,
+        travel overhead, and THC-per-dollar efficiency.
+      </p>
+
+      <div class="table-wrap">
+        <table id="offersTable">
+          <thead>
+            <tr>
+              <th>Store</th>
+              <th>Brand</th>
+              <th>Product</th>
+              <th>Type</th>
+              <th>Weight (g)</th>
+              <th>THC %</th>
+              <th>Price</th>
+              <th>Distance (mi)</th>
+              <th>Drive time (min)</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="section-header">
+        <div>
+          <p class="eyebrow">Results</p>
+          <h2>Matched product comparison</h2>
+        </div>
+      </div>
+      <div class="form-grid filter-grid">
+        <label>
+          <span>Filter by product name</span>
+          <input id="productFilter" type="text" placeholder="e.g. Blue Dream 3.5g">
+        </label>
+        <label>
+          <span>Filter by product type</span>
+          <select id="typeFilter">
+            <option value="">All types</option>
+            <option value="flower">Flower</option>
+            <option value="vape">Vape</option>
+            <option value="edible">Edible</option>
+            <option value="pre-roll">Pre-roll</option>
+            <option value="concentrate">Concentrate</option>
+            <option value="other">Other</option>
+          </select>
+        </label>
+      </div>
+      <div class="table-wrap">
+        <table id="resultsTable">
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>Match Key</th>
+              <th>Store</th>
+              <th>Product</th>
+              <th>Base</th>
+              <th>Total</th>
+              <th>Drive Cost</th>
+              <th>Time Cost</th>
+              <th>All-in</th>
+              <th>THC mg</th>
+              <th>THC mg / g</th>
+              <th>THC mg / $</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div id="emptyState" class="empty-state">
+        Add a few store offers to see the comparison table.
+      </div>
+    </section>
+
+    <section class="panel security-panel">
+      <p class="eyebrow">Security posture</p>
+      <h2>Built to minimize exposure</h2>
+      <ul class="security-list">
+        <li>Runs entirely on-device with no required backend and no default network calls.</li>
+        <li>Strict Content Security Policy limits script, network, framing, and embedding behavior.</li>
+        <li>No analytics SDKs, ad pixels, maps embeds, or hidden background requests.</li>
+        <li>Local storage is optional and can be wiped instantly from the interface.</li>
+        <li>Menu import parsing happens locally in the browser without uploading files.</li>
+        <li>The local server adds CSP and security headers to reduce cross-origin and framing risk.</li>
+      </ul>
+    </section>
+  </main>
+
+  <template id="offerRowTemplate">
+    <tr>
+      <td><input data-field="store" type="text" placeholder="Dispensary"></td>
+      <td><input data-field="brand" type="text" placeholder="Brand"></td>
+      <td><input data-field="product" type="text" placeholder="Blue Dream 3.5g"></td>
+      <td>
+        <select data-field="type">
+          <option value="flower">Flower</option>
+          <option value="vape">Vape</option>
+          <option value="edible">Edible</option>
+          <option value="pre-roll">Pre-roll</option>
+          <option value="concentrate">Concentrate</option>
+          <option value="other">Other</option>
+        </select>
+      </td>
+      <td><input data-field="weightGrams" type="number" min="0" step="0.01" value="3.5"></td>
+      <td><input data-field="thcPercent" type="number" min="0" step="0.1" value="20"></td>
+      <td><input data-field="price" type="number" min="0" step="0.01" value="45"></td>
+      <td><input data-field="distanceMiles" type="number" min="0" step="0.1" value="4"></td>
+      <td><input data-field="driveMinutes" type="number" min="0" step="1" value="12"></td>
+      <td><button type="button" data-action="remove" class="icon-button">Remove</button></td>
+    </tr>
+  </template>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
